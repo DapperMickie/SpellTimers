@@ -16,6 +16,12 @@ repositories {
 def runeLiteVersion = 'latest.release'
 def pluginMainClass = 'github.com.dappermickie.spelltimers.SpellTimerPluginTest'
 
+// The development client and shadowJar also use testRuntimeClasspath.
+configurations {
+	testMocks
+	testCompileOnly.extendsFrom testMocks
+}
+
 dependencies {
 	compileOnly group: 'net.runelite', name:'client', version: runeLiteVersion
 
@@ -23,6 +29,7 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok:1.18.30'
 
 	testImplementation 'junit:junit:4.12'
+	testMocks 'org.mockito:mockito-core:5.14.2'
 	testImplementation group: 'net.runelite', name:'client', version: runeLiteVersion
 	testImplementation group: 'net.runelite', name:'jshell', version: runeLiteVersion
 }
@@ -32,6 +39,10 @@ group = 'github.com.dappermickie.spelltimers'
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 	options.release.set(11)
+}
+
+tasks.named('test') {
+	classpath += configurations.testMocks
 }
 
 tasks.register('run', JavaExec) {
@@ -50,7 +61,9 @@ tasks.register('shadowJar', Jar) {
 
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	from sourceSets.main.output
-	from sourceSets.test.output
+	from(sourceSets.test.output) {
+		exclude '**/DegrimeTimerTest.class'
+	}
 	from {
 		configurations.testRuntimeClasspath.collect { file ->
 			file.isDirectory() ? file : zipTree(file)
