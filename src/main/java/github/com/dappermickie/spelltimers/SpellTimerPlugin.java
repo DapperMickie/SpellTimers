@@ -46,6 +46,8 @@ public class SpellTimerPlugin extends Plugin
 	private static final int STRING_JEWELLERY_TICKS_PER_ITEM = 3;
 	private static final int BAKE_PIE_TICKS_PER_ITEM = 3;
 	private static final int PENDING_CAST_TIMEOUT_TICKS = 5;
+	// Degrime's five-tick preparation can use the entire default window before Magic XP arrives.
+	private static final int DEGRIME_CAST_TIMEOUT_TICKS = 8;
 
 	@Inject
 	private Client client;
@@ -117,7 +119,7 @@ public class SpellTimerPlugin extends Plugin
 
 		if (config.showDegrime() && containsSpell(combined, "Degrime"))
 		{
-			queueTimer("Degrime", "Bank", DEGRIME_TICKS);
+			queueTimer("Degrime", "Bank", DEGRIME_TICKS, DEGRIME_CAST_TIMEOUT_TICKS);
 			return;
 		}
 
@@ -277,8 +279,13 @@ public class SpellTimerPlugin extends Plugin
 
 	private void queueTimer(String spellName, String readyAction, int ticks)
 	{
+		queueTimer(spellName, readyAction, ticks, PENDING_CAST_TIMEOUT_TICKS);
+	}
+
+	private void queueTimer(String spellName, String readyAction, int ticks, int timeoutTicks)
+	{
 		pendingSpell = new PendingSpell(spellName, readyAction, Math.max(1, ticks));
-		pendingCastTicksRemaining = PENDING_CAST_TIMEOUT_TICKS;
+		pendingCastTicksRemaining = timeoutTicks;
 	}
 
 	private void startTimer(String spellName, String readyAction, int ticks)
